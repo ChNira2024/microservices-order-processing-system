@@ -1,0 +1,13 @@
+Only one dependency for config server::-
+----------------------------------------
+<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-config-server</artifactId>
+</dependency>
+=>In mainclass add @EnableConfigServer ..
+=>then create a repo in github and inside that repo create 4 .yml file like order-service,inventory-service.yml,payment-service.yml,
+notification-service.yml and api-gateway.yml		
+
+=>Then start this application...
+=>Then Check any service like inventory-service running on which port: http://localhost:8888/inventory-service/default
+

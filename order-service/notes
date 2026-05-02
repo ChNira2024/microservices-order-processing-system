@@ -1,0 +1,103 @@
+Start: config-->Eureka -->admin-->order-->invent-->
+<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<!--<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>-->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>de.codecentric</groupId>
+			<artifactId>spring-boot-admin-starter-client</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-config</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-openfeign</artifactId>
+		</dependency>
+
+		<!--<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>-->
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<optional>true</optional>
+		</dependency>
+=>In main class @EnableFeignClients annotation...
+
+Explnataion this::-
+---------------------
+resilience4j:
+  circuitbreaker:
+    instances:
+      inventoryService:
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: 2s
+        waitDurationInOpenState: 10s      
+=>Circuit Breaker has 3 states:
+🟢 CLOSED → normal flow
+🔴 OPEN → block calls, use fallback
+🟡 HALF-OPEN → test if service recovered  
+
+=>slidingWindowSize: 5 means “How many recent requests to consider”
+✔ Here: last 5 requests
+Example:Request history: [OK, FAIL, FAIL, OK, FAIL]...Circuit breaker analyzes ONLY last 5 calls  
+
+=>failureRateThreshold: 50 means “How many failures are allowed (%) before opening circuit”
+✔ Here: 50%
+If 5 calls → 3 fail = 60% ❌ → circuit OPEN
+If 5 calls → 2 fail = 40% ✅ → circuit stays CLOSED
+
+=>slowCallRateThreshold: 50 means “How many slow responses allowed (%)”
+✔ If more than 50% calls are slow → circuit opens
+
+=>slowCallDurationThreshold: 2s means “What is considered a slow call?”
+✔ If response time > 2 seconds → slow call
+
+=>waitDurationInOpenState: 10s means “How long circuit stays OPEN”
+✔ After failure threshold is reached:
+Circuit = OPEN
+No real calls allowed
+Only fallback runs
+After 10 seconds → it goes to HALF-OPEN
+
+HALF-OPEN STATE (IMPORTANT)::-
+👉 After 10s:
+Circuit allows a few test requests
+If success → CLOSE circuit
+If failure → OPEN again
+
+Flow chart::-
+-----------------
+1. Calls start → CLOSED
+2. Failures increase
+3. 50% threshold reached
+4. Circuit → OPEN
+5. All calls → fallback only
+6. Wait 10s
+7. HALF-OPEN (test call)
+8. Success → CLOSED again
+
+========================================================================
+Start Admin Server: http://localhost:9090

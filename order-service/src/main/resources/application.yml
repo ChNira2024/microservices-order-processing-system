@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: order-service
+  config:
+    import: "configserver:http://localhost:8888"
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/kafka-microservice
+    username: postgres
+    password: sisu
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      
+  
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: order-group
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    
+resilience4j:
+  circuitbreaker:
+    instances:
+      inventoryService: # This MUST match the 'name' in @CircuitBreaker
+        baseConfig: default
+    configs:
+      default:
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: 2s
+        waitDurationInOpenState: 10s
+        # Crucial: Explicitly record FeignExceptions
+        recordExceptions:
+          - feign.FeignException
+          - java.lang.RuntimeException     
+feign:
+  circuitbreaker:
+    enabled: false #Disable this so Feign doesn't intercept the call
+logging:
+  level:
+    io.github.resilience4j: DEBUG            
+
+
+  

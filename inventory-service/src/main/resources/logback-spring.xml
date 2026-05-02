@@ -1,0 +1,18 @@
+<configuration>
+
+    <property name="APP_NAME" value="${spring.application.name}" />
+
+    <property name="PATTERN"
+      value="%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level ${APP_NAME} %logger - %msg%n"/>
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+    </root>
+
+</configuration>
